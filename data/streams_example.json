@@ -1,0 +1,9 @@
+[
+  {
+    "camera_id": "cam0",
+    "url": "http://192.168.1.3:8080/video",
+    "homography_path": "data/homographies/phone1.json",
+    "camera_calibration_path": null,
+    "output_stem": "laptop_cam"
+  }
+]

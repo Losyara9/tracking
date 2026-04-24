@@ -210,6 +210,10 @@ def interactive_calibration(frame: np.ndarray) -> Optional[List[Tuple[float, flo
 
     window_name = 'Calibration - Click 4 White Markers'
     cv2.namedWindow(window_name, cv2.WINDOW_NORMAL)
+
+    # Задаём размер окна точно как у кадра, чтобы он не сжимался
+    cv2.resizeWindow(window_name, frame.shape[1], frame.shape[0])
+
     cv2.setMouseCallback(window_name, mouse_callback)
 
     instructions = [

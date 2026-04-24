@@ -49,12 +49,19 @@ data/floor_plans/*
 *.xlsx
 *.csv
 outputs/
+outputs_fps/
+outputs_test/
+results/
 logs/
 *.log
 *.pkl
 *.h5
 *.pt
 *.pth
+!yolov8n.pt
+!yolov8m.pt
+!yolov8s.pt
+!best.pt
 
 .env
 .env.local

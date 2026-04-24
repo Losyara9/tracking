@@ -13,6 +13,14 @@ class HomographyTransformer:
         self.has_real_scale = False
         self.real_width_m = 1.0
         self.real_height_m = 1.5
+        # Optional calibration metadata (useful for Docker/non-interactive runs)
+        self.image_points: Optional[List[Tuple[float, float]]] = None
+        self.map_width_m: Optional[float] = None
+        self.map_height_m: Optional[float] = None
+        self.offset_x_m: Optional[float] = None
+        self.offset_y_m: Optional[float] = None
+        self.calibration_area_width_m: Optional[float] = None
+        self.calibration_area_height_m: Optional[float] = None
 
     # калибрует гомографию по соответствиям точек
     # аргументы: список координат в изображении и карты пола, возвращает true если калибровка успешна
@@ -116,8 +124,24 @@ class HomographyTransformer:
             "has_real_scale": self.has_real_scale,  # ДОБАВИЛИ
             "real_width_m": self.real_width_m,  # ДОБАВИЛИ
             "real_height_m": self.real_height_m,  # ДОБАВИЛИ
-            "version": "1.1"  # Версия для обратной совместимости
+            "version": "1.2"  # Версия для обратной совместимости
         }
+
+        # Optional metadata
+        if self.image_points is not None:
+            data["image_points"] = [[float(x), float(y)] for x, y in self.image_points]
+        if self.map_width_m is not None:
+            data["map_width_m"] = float(self.map_width_m)
+        if self.map_height_m is not None:
+            data["map_height_m"] = float(self.map_height_m)
+        if self.offset_x_m is not None:
+            data["offset_x_m"] = float(self.offset_x_m)
+        if self.offset_y_m is not None:
+            data["offset_y_m"] = float(self.offset_y_m)
+        if self.calibration_area_width_m is not None:
+            data["calibration_area_width_m"] = float(self.calibration_area_width_m)
+        if self.calibration_area_height_m is not None:
+            data["calibration_area_height_m"] = float(self.calibration_area_height_m)
 
         with open(filepath, 'w') as f:
             json.dump(data, f, indent=2)
@@ -132,6 +156,23 @@ class HomographyTransformer:
         self.has_real_scale = data.get("has_real_scale", False)
         self.real_width_m = data.get("real_width_m", 1.0)
         self.real_height_m = data.get("real_height_m", 1.5)
+
+        # Optional metadata
+        img_pts = data.get("image_points")
+        if isinstance(img_pts, list) and len(img_pts) == 4:
+            try:
+                self.image_points = [(float(p[0]), float(p[1])) for p in img_pts]
+            except Exception:
+                self.image_points = None
+        else:
+            self.image_points = None
+
+        self.map_width_m = data.get("map_width_m")
+        self.map_height_m = data.get("map_height_m")
+        self.offset_x_m = data.get("offset_x_m")
+        self.offset_y_m = data.get("offset_y_m")
+        self.calibration_area_width_m = data.get("calibration_area_width_m")
+        self.calibration_area_height_m = data.get("calibration_area_height_m")
 
         if "has_real_scale" not in data:
             print("Загружена старая версия калибровки, используется относительный масштаб")

@@ -17,23 +17,23 @@ for directory in [DATA_DIR, VIDEOS_DIR, FLOOR_PLANS_DIR, OUTPUT_DIR, LOGS_DIR]:
 _DEFAULT_YOLO = DATA_DIR / "yolo" / "yolov8n.pt"
 MODEL_PATH = os.environ.get("MODEL_PATH") or (str(_DEFAULT_YOLO) if _DEFAULT_YOLO.exists() else None)
 MODEL_NAME = "yolov8n.pt"
-CONFIDENCE_THRESHOLD = 0.5
+CONFIDENCE_THRESHOLD = 0.1
 IOU_THRESHOLD = 0.45
 CLASS_IDS = [0]  # Класс person
 
 # Пост‑фильтры детекции
 # Фильтр размера (относительно размера кадра)
-MIN_BBOX_HEIGHT_RATIO = 0.03  # Мин. высота как доля высоты кадра (3%)
-MIN_BBOX_WIDTH_RATIO = 0.02   # Мин. ширина как доля ширины кадра (2%)
-MIN_BBOX_HEIGHT_ABS = 50      # Абсолютный минимум высоты (пикс)
-MIN_BBOX_WIDTH_ABS = 30       # Абсолютный минимум ширины (пикс)
+MIN_BBOX_HEIGHT_RATIO = 0  # Мин. высота как доля высоты кадра (3%)
+MIN_BBOX_WIDTH_RATIO = 0   # Мин. ширина как доля ширины кадра (2%)
+MIN_BBOX_HEIGHT_ABS = 0      # Абсолютный минимум высоты (пикс)
+MIN_BBOX_WIDTH_ABS = 0       # Абсолютный минимум ширины (пикс)
 
 # Фильтр отношения сторон bbox
-MIN_ASPECT_RATIO = 0.7   # Мин. (height/width)
-MAX_ASPECT_RATIO = 5.0   # Макс. (height/width)
+MIN_ASPECT_RATIO = 0   # Мин. (height/width)
+MAX_ASPECT_RATIO = 100   # Макс. (height/width)
 
 # Фильтр ROI вокруг калибровочного прямоугольника
-ENABLE_ROI_FILTER = True        # Включить ROI‑фильтр
+ENABLE_ROI_FILTER = False        # Включить ROI‑фильтр
 ROI_MARGIN_PIXELS = 20          # Запас (пикс) вокруг ROI‑полигона
 ROI_ONLY_LOW_CONFIDENCE = True  # Применять ROI только к низкой уверенности
 ROI_CONFIDENCE_THRESHOLD = 0.7  # Порог уверенности для ROI‑фильтра

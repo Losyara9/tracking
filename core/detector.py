@@ -50,7 +50,8 @@ class HumanDetector:
             conf=self.confidence_threshold,
             iou=self.iou_threshold,
             classes=config.CLASS_IDS,
-            verbose=False
+            verbose=False,
+            imgsz=640
         )
 
         raw_detections = []
@@ -91,8 +92,8 @@ class HumanDetector:
 
             filtered_detections.append(det)
         # фильтр nms (убираем перекрывающие детекции)
-        final_detections = self.apply_nms(filtered_detections)
-
+        #final_detections = self.apply_nms(filtered_detections)
+        final_detections = filtered_detections
         return final_detections
 
     def size_filter(self, width: float, height: float, frame_width: int, frame_height: int, det: Dict) -> bool:

@@ -18,9 +18,57 @@ class TrajectoryExporter:
     def __init__(self):
         """Инициализация экспортера."""
 
-    def export_json(self, tracks: List[Dict], output_path: Path):
+    def export_json(
+            self,
+            tracks: List[Dict],
+            output_path: Path,
+            world_trajectories: Optional[Dict[int, List[Tuple[int, Tuple[float, float]]]]] = None,
+            video_fps: Optional[float] = None,
+            processing_fps: Optional[float] = None,
+            map_width_m: Optional[float] = None,
+            map_height_m: Optional[float] = None,
+            offset_x_m: float = 0.0,
+            offset_y_m: float = 0.0,
+            knows_real_dimensions: bool = False,
+    ):
+        world_trajectories = world_trajectories or {}
+        video_fps = float(video_fps or 0.0)
+        processing_fps = float(processing_fps or 0.0)
+        map_width_m = float(map_width_m or config.FLOOR_MAP_WIDTH_METERS)
+        map_height_m = float(map_height_m or config.FLOOR_MAP_HEIGHT_METERS)
+
+        summary_rows = self.build_summary_rows(
+            tracks=tracks,
+            world_trajectories=world_trajectories,
+            video_fps=video_fps,
+            map_width_m=map_width_m,
+            map_height_m=map_height_m,
+            offset_x_m=offset_x_m,
+            offset_y_m=offset_y_m,
+            knows_real_dimensions=knows_real_dimensions
+        )
+
+        agg_metrics = self.compute_aggregated_metrics(summary_rows, video_fps, processing_fps)
+
+        # JSON friendly representation (tuples -> lists).
+        # Нужно, чтобы world-координаты треков были доступны пользователю,
+        # а не только для вычисления сводки.
+        world_trajectories_serializable: Dict[str, List[List[Any]]] = {}
+        for track_id, wtraj in world_trajectories.items():
+            world_trajectories_serializable[str(int(track_id))] = [
+                [int(fid), [float(p[0]), float(p[1])]] for fid, p in wtraj
+            ]
+
+        output = {
+            "tracks": tracks,
+            "summary": summary_rows,
+            "aggregated": agg_metrics,
+            "processing_fps": processing_fps,
+            "world_trajectories": world_trajectories_serializable
+        }
+
         with open(output_path, 'w') as f:
-            json.dump(tracks, f, indent=2)
+            json.dump(output, f, indent=2)
 
     def export_excel(
             self,
@@ -28,6 +76,7 @@ class TrajectoryExporter:
             output_path: Path,
             world_trajectories: Optional[Dict[int, List[Tuple[int, Tuple[float, float]]]]] = None,
             video_fps: Optional[float] = None,
+            processing_fps: Optional[float] = None,
             map_width_m: Optional[float] = None,
             map_height_m: Optional[float] = None,
             offset_x_m: float = 0.0,
@@ -37,6 +86,7 @@ class TrajectoryExporter:
 
         world_trajectories = world_trajectories or {}
         video_fps = float(video_fps or 0.0)
+        processing_fps = float(processing_fps or 0.0)
         map_width_m = float(map_width_m or config.FLOOR_MAP_WIDTH_METERS)
         map_height_m = float(map_height_m or config.FLOOR_MAP_HEIGHT_METERS)
 
@@ -98,11 +148,15 @@ class TrajectoryExporter:
             offset_y_m=offset_y_m,
             knows_real_dimensions=knows_real_dimensions
         )
+
         df_summary = pd.DataFrame(summary_rows)
+
+        agg_metrics = self.compute_aggregated_metrics(summary_rows, video_fps, processing_fps)
+        df_agg = pd.DataFrame([agg_metrics])
 
         with pd.ExcelWriter(output_path, engine='openpyxl') as writer:
             df_summary.to_excel(writer, index=False, sheet_name='summary')
-            df_points.to_excel(writer, index=False, sheet_name='points')
+            df_agg.to_excel(writer, index=False, sheet_name='aggregated')
 
     def export_pdf(
             self,
@@ -110,6 +164,7 @@ class TrajectoryExporter:
             output_path: Path,
             world_trajectories: Optional[Dict[int, List[Tuple[int, Tuple[float, float]]]]] = None,
             video_fps: Optional[float] = None,
+            processing_fps: Optional[float] = None,
             map_width_m: Optional[float] = None,
             map_height_m: Optional[float] = None,
             offset_x_m: float = 0.0,
@@ -155,6 +210,7 @@ class TrajectoryExporter:
         # Таблица метрик по трекам
         world_trajectories = world_trajectories or {}
         video_fps = float(video_fps or 0.0)
+        processing_fps = float(processing_fps or 0.0)
         map_width_m = float(map_width_m or config.FLOOR_MAP_WIDTH_METERS)
         map_height_m = float(map_height_m or config.FLOOR_MAP_HEIGHT_METERS)
 
@@ -168,6 +224,26 @@ class TrajectoryExporter:
             offset_y_m=offset_y_m,
             knows_real_dimensions=knows_real_dimensions
         )
+
+        agg = self.compute_aggregated_metrics(summary_rows, video_fps, processing_fps)
+
+        unit = "m" if knows_real_dimensions else "px"
+
+        # --- Aggregated Metrics Block ---
+        agg_text = f"""
+        <b>Aggregated Metrics</b><br/>
+        Track count: {agg["track_count"]}<br/>
+        Fragmentation: {agg["fragmentation"]}<br/>
+        Avg track length: {agg["avg_track_length"]:.1f}<br/>
+        Total path: {agg["total_distance"]:.1f} {unit}<br/>
+        Avg distance per track: {agg["avg_distance"]:.1f} {unit}<br/>
+        Consistency: {agg["consistency"]:.2f}<br/>
+        Video FPS: {agg["fps"]:.1f}<br/>
+        Processing FPS: {agg["processing_fps"]:.1f}<br/>
+        """
+
+        story.append(Paragraph(agg_text, styles["Normal"]))
+        story.append(Spacer(1, 0.3 * inch))
 
         story.append(Spacer(1, 0.2 * inch))
 
@@ -254,6 +330,33 @@ class TrajectoryExporter:
         story.append(notes)
 
         doc.build(story)
+
+    def compute_aggregated_metrics(self, summary_rows, video_fps, processing_fps=0.0):
+        track_count = len(summary_rows)
+
+        total_frames = sum(row["frames"] for row in summary_rows)
+        avg_track_length = total_frames / track_count if track_count else 0
+
+        fragmentation = max(0, track_count - 1)
+
+        distances = [row.get("distance_value", 0) for row in summary_rows]
+        total_distance = sum(distances)
+        avg_distance = total_distance / track_count if track_count else 0
+
+        longest_track = max((row["frames"] for row in summary_rows), default=0)
+        consistency = longest_track / total_frames if total_frames > 0 else 0
+
+        return {
+            "track_count": track_count,
+            "fragmentation": fragmentation,
+            "avg_track_length": avg_track_length,
+            "total_distance": total_distance,
+            "avg_distance": avg_distance,
+            "consistency": consistency,
+            "fps": video_fps,
+            "processing_fps": processing_fps,
+        }
+
 
     def build_summary_rows(
             self,
@@ -365,6 +468,7 @@ class TrajectoryExporter:
                     "hits": hits,
                     "age": age,
                     "distance": distance_str,
+                    "distance_value": distance_m if knows_real_dimensions else distance_px,
                     "duration_s": f"{duration_s:.1f} s",
                     "avg_speed": avg_speed_str,
                     "max_speed": max_speed_str,
