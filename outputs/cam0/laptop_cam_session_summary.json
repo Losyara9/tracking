@@ -1,0 +1,11 @@
+{
+  "camera_id": "cam0",
+  "url": 0,
+  "batch_mode": true,
+  "batch_seconds": 15.0,
+  "total_frames_processed": 262,
+  "total_time_s": 60.33152627944946,
+  "avg_fps": 4.342671504553735,
+  "processing_fps": 4.561984317217513,
+  "batches_exported": 4
+}

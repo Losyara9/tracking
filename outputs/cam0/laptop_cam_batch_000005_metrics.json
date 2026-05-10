@@ -1,0 +1,16 @@
+{
+  "camera_id": "cam0",
+  "url": "http://192.168.1.3:8080/video",
+  "batch_index": 5,
+  "batch_tag": "batch_000005",
+  "frame_start": 203,
+  "frame_end": 255,
+  "frames_processed": 53,
+  "total_time_s": 15.226318597793579,
+  "avg_fps": 3.4808151201880237,
+  "processing_fps": 3.639606222493247,
+  "tracks_seen": 6,
+  "2d_image": "outputs\\cam0\\maps\\laptop_cam_batch_000005_2d_trajectories.png",
+  "exports_dir": "outputs\\cam0\\exports",
+  "video_path": "outputs\\cam0\\videos\\laptop_cam_batch_000005_feed.mp4"
+}

@@ -1,0 +1,21 @@
+{
+  "frames_processed": 614,
+  "fps": 30.0,
+  "processing_fps": 6.134311941024378,
+  "source": "sample_01-1.mp4",
+  "pixel_metrics": {
+    "track_count": 5,
+    "avg_track_length_frames": 184.8,
+    "total_pixel_path": 4609.982167447933,
+    "mean_pixel_step": 5.016302684927021,
+    "std_pixel_step": 10.611360744467557
+  },
+  "has_mapped_results": true,
+  "map_metrics": {
+    "map_width_m": 2.0,
+    "map_height_m": 2.25,
+    "offset_x_m": 0.5,
+    "offset_y_m": 0.375,
+    "has_real_scale": false
+  }
+}

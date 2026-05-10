@@ -1,0 +1,14 @@
+{
+  "tracks": [],
+  "summary": [],
+  "aggregated": {
+    "track_count": 0,
+    "fragmentation": 0,
+    "avg_track_length": 0,
+    "total_distance": 0,
+    "avg_distance": 0,
+    "consistency": 0,
+    "fps": 30.0
+  },
+  "world_trajectories": {}
+}

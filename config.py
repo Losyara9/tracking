@@ -8,35 +8,17 @@ VIDEOS_DIR = DATA_DIR / "videos"
 FLOOR_PLANS_DIR = DATA_DIR / "floor_plans"
 OUTPUT_DIR = BASE_DIR / "outputs"
 LOGS_DIR = BASE_DIR / "logs"
+MODELS_DIR = BASE_DIR / "models"
 
 # Создаём директории, если их нет
-for directory in [DATA_DIR, VIDEOS_DIR, FLOOR_PLANS_DIR, OUTPUT_DIR, LOGS_DIR]:
+for directory in [DATA_DIR, VIDEOS_DIR, FLOOR_PLANS_DIR, OUTPUT_DIR, LOGS_DIR, MODELS_DIR]:
     directory.mkdir(parents=True, exist_ok=True)
 
 # Настройки модели
-_DEFAULT_YOLO = DATA_DIR / "yolo" / "yolov8n.pt"
-MODEL_PATH = os.environ.get("MODEL_PATH") or (str(_DEFAULT_YOLO) if _DEFAULT_YOLO.exists() else None)
-MODEL_NAME = "yolov8n.pt"
+MODEL_NAME = str(MODELS_DIR / "yolov8n.pt")
 CONFIDENCE_THRESHOLD = 0.1
 IOU_THRESHOLD = 0.45
 CLASS_IDS = [0]  # Класс person
-
-# Пост‑фильтры детекции
-# Фильтр размера (относительно размера кадра)
-MIN_BBOX_HEIGHT_RATIO = 0  # Мин. высота как доля высоты кадра (3%)
-MIN_BBOX_WIDTH_RATIO = 0   # Мин. ширина как доля ширины кадра (2%)
-MIN_BBOX_HEIGHT_ABS = 0      # Абсолютный минимум высоты (пикс)
-MIN_BBOX_WIDTH_ABS = 0       # Абсолютный минимум ширины (пикс)
-
-# Фильтр отношения сторон bbox
-MIN_ASPECT_RATIO = 0   # Мин. (height/width)
-MAX_ASPECT_RATIO = 100   # Макс. (height/width)
-
-# Фильтр ROI вокруг калибровочного прямоугольника
-ENABLE_ROI_FILTER = False        # Включить ROI‑фильтр
-ROI_MARGIN_PIXELS = 20          # Запас (пикс) вокруг ROI‑полигона
-ROI_ONLY_LOW_CONFIDENCE = True  # Применять ROI только к низкой уверенности
-ROI_CONFIDENCE_THRESHOLD = 0.7  # Порог уверенности для ROI‑фильтра
 
 
 TEMPORAL_MIN_FRAMES = 1  # В детекторе не используется
@@ -59,11 +41,6 @@ VIDEO_HEIGHT = 1080
 CALIBRATION_FILE = DATA_DIR / "calibration.json"
 HOMOGRAPHY_FILE = DATA_DIR / "homography.json"
 
-# Настройки API
-API_HOST = "0.0.0.0"
-API_PORT = 8000
-API_TITLE = "Human Detection and Tracking API"
-API_VERSION = "1.0.0"
 
 # Визуализация
 TRAJECTORY_COLOR = (0, 255, 0)     # зелёный

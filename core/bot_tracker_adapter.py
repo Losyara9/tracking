@@ -5,32 +5,17 @@ import torch
 from boxmot.trackers.botsort.botsort import BotSort
 
 from core.base_tracker import BaseTracker
+import config
 
 
 class BotTrackerAdapter(BaseTracker):
-    """
-    Real BoT-SORT adapter based on the `boxmot` implementation.
-
-    The adapter keeps the same output contract as other trackers in this project:
-    [
-      {
-        "track_id": int,
-        "bbox": [x1, y1, x2, y2],
-        "center": [cx, cy],
-        "trajectory": [(frame_id, bbox), ...]
-      },
-      ...
-    ]
-    """
 
     def __init__(self):
-        # BoT-SORT works with detections in [x1, y1, x2, y2, conf, cls].
-        # We run it in class-agnostic mode for the current person-only pipeline.
         self.tracker = BotSort(
-            reid_weights=Path("osnet_x0_25_msmt17.pt"),
+            reid_weights=config.MODELS_DIR / "osnet_x0_25_msmt17.pt",
             device=torch.device("cuda" if torch.cuda.is_available() else "cpu"),
             half=bool(torch.cuda.is_available()),
-            with_reid=False,
+            with_reid=True,
             per_class=False,
         )
         self.frame_id = 0

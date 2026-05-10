@@ -1,0 +1,16 @@
+{
+  "camera_id": "cam0",
+  "url": 0,
+  "batch_index": 1,
+  "batch_tag": "full",
+  "frame_start": 1,
+  "frame_end": 4,
+  "frames_processed": 4,
+  "total_time_s": 2.622917413711548,
+  "avg_fps": 1.525019422681638,
+  "processing_fps": 3.397230547158907,
+  "tracks_seen": 0,
+  "2d_image": null,
+  "exports_dir": "outputs_test\\cam0\\exports",
+  "video_path": null
+}
